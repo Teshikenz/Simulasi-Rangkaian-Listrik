@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulasi Rangkaian Listrik</title>
+<style>
+:root{--bg:#fff;--fg:#000;--mut:#555;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--fg:#fff;--mut:#aaa;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--fg:#fff;--mut:#aaa;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Helvetica Neue",Arial,system-ui,sans-serif}
+header{padding:20px 20px 0;max-width:1200px;margin:auto}
+h1{font-size:24px;margin:0 0 4px;letter-spacing:-.01em}
+header p{margin:0;color:var(--mut)}
+main{display:grid;gap:20px;padding:20px;max-width:1200px;margin:auto}
+@media(min-width:900px){main{grid-template-columns:340px minmax(0,1fr);align-items:start}}
+section{border:1.5px solid var(--fg);padding:14px 16px;margin-bottom:16px}
+h2{font-size:15px;margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 2px}
+input,select,button{font:inherit;color:var(--fg);background:var(--bg);border:1.5px solid var(--fg);padding:7px 9px;border-radius:0;width:100%}
+input[type=checkbox]{width:auto;margin-right:6px}
+button{cursor:pointer;width:auto}
+button.on,button.p{background:var(--fg);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:14px}
+.g3 div{border:1.5px solid var(--fg);padding:8px 10px}
+.g3 small{display:block;color:var(--mut)}
+.g3 b{font-size:18px}
+:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+#cv{overflow-x:auto;border:1.5px solid var(--fg);padding:8px;min-height:320px}.cb{border:1.5px solid var(--fg);padding:8px 10px;white-space:pre-wrap;font-size:14px}.cb.u{margin-left:24px;background:var(--fg);color:var(--bg)}.cb.a{margin-right:24px}
+#cv svg{display:block;min-width:520px;width:100%;height:auto}
+.w{stroke:var(--fg);fill:none;stroke-width:2;stroke-linejoin:round}
+.m{fill:var(--bg)}.dt{fill:var(--fg)}.gd{fill:var(--mut);opacity:.5}
+.t{fill:var(--fg);font:12px "Helvetica Neue",Arial,sans-serif}
+#vd{margin-top:10px;font-weight:600}
+#ex{white-space:pre-wrap;margin-top:10px;font-size:14px}
+button{min-height:40px}
+@media(max-width:700px){main{padding:12px;gap:12px}header{padding:16px 12px 0}h1{font-size:20px}section{padding:12px}input,select{font-size:16px}#cv{padding:4px;min-height:200px}.g3{grid-template-columns:1fr 1fr}.cb.u{margin-left:8px}.cb.a{margin-right:8px}}
+[hidden]{display:none!important}
+</style></head>
+<body>
+<header><h1>Simulasi Rangkaian Listrik</h1><p>Pilih rangkaian, isi nilai komponen, lalu periksa jawaban Anda.</p></header>
+<main>
+<div>
+<section><h2>Rangkaian</h2>
+<div class="row" id="md"><button data-m="tpl" class="on">Template</button><button data-m="free">Gambar sendiri</button></div>
+<div class="row" style="margin-top:8px"><button id="up">Tiru dari gambar</button><input type="file" id="im" accept="image/*" hidden></div><p id="us" style="margin:6px 0 0;color:var(--mut);font-size:13px;min-height:1.5em" role="status"></p>
+<div class="row" id="ty" style="margin-top:8px"></div>
+<div id="tb" hidden style="margin-top:10px"><div class="row"><button data-tool="sel" class="on">Pilih</button><button data-tool="S">Sumber</button><button data-tool="R">Resistor</button><button data-tool="C">Kapasitor</button><button data-tool="L">Induktor</button><button data-tool="O">Terbuka</button><button data-tool="K">Hubung singkat</button><button data-tool="W">Kabel</button><button data-tool="X">Hapus</button><button data-c="1">Kosongkan</button></div><p id="hn" style="margin:10px 0 0;color:var(--mut);font-size:13px;min-height:2.8em"></p></div>
+<div id="c1"><label for="n" id="nl">Jumlah resistor</label><input id="n" type="number" min="1" max="5" value="3"></div>
+<div id="c2" class="g2" hidden><div><label for="m">Resistor seri</label><input id="m" type="number" min="1" max="3" value="1"></div><div><label for="k">Resistor paralel</label><input id="k" type="number" min="1" max="4" value="2"></div></div>
+</section>
+<section><h2>Nilai komponen</h2>
+<div class="g2"><div><label for="sk">Jenis sumber</label><select id="sk"><option value="DC">DC</option><option value="AC">AC</option></select></div><div id="fw" hidden><label for="fq">Frekuensi (Hz)</label><input id="fq" type="number" min="0.1" step="any" value="50"></div></div>
+<label for="V" id="vl">Tegangan sumber (V)</label><input id="V" type="number" min="0.001" step="any" value="10">
+<div id="rs"></div>
+</section>
+<section><h2>Pertanyaan</h2>
+<label for="kd">Yang dihitung</label>
+<select id="kd"><option value="It">Arus total</option><option value="Req">Hambatan ekuivalen</option><option value="V">Tegangan di komponen</option><option value="I">Arus di komponen</option><option value="P">Daya di komponen</option></select>
+<div id="cw" hidden><label for="cp">Komponen</label><select id="cp"></select></div>
+<label for="ans" id="al">Jawaban Anda</label><input id="ans" inputmode="decimal" placeholder="Contoh: 2,5">
+<div class="row" style="margin-top:10px"><button class="p" id="ck">Periksa jawaban</button><button id="st">Jelaskan langkah</button></div>
+<div id="vd" role="status"></div><div id="ex" aria-live="polite"></div>
+</section>
+</div>
+<div>
+<label style="margin:0 0 8px;color:var(--fg)"><input type="checkbox" id="sh" checked>Tampilkan hasil di gambar</label>
+<div id="cv"></div>
+<div class="g3" id="sm"></div>
+<section id="sp" style="margin-top:16px"><h2 id="s2"></h2><p id="si" style="margin:0 0 10px"></p><button id="sb" class="p" hidden>Bagaimana cara menghitungnya?</button><div id="cl" style="margin-top:12px;display:grid;gap:8px" aria-live="polite"></div><div class="row" style="margin-top:10px;flex-wrap:nowrap"><input id="cq" placeholder="Tanyakan apa saja tentang rangkaian ini" style="flex:1;min-width:0"><button id="cs" class="p">Kirim</button></div></section>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s),L=90,TY=70,BY=200,MY=135,D=120,TW=160;
+const NM={seri:'Seri',paralel:'Paralel',sp:'Seri-paralel',tangga:'Tangga'};
+const DEF={R:10,C:100,L:50,O:1,K:1},UN={R:'Ω',C:'µF',L:'mH',O:'',K:''},TN={R:'Resistor',C:'Kapasitor',L:'Induktor',O:'Terbuka (open circuit)',K:'Hubung singkat (short circuit)'};
+const num=v=>parseFloat(String(v).replace(',','.'));
+const S={mode:'tpl',items:[],tool:'sel',sel:null,hint:'',t:'sp',n:3,m:1,k:2,V:10,ac:false,fq:50,typ:{},val:{1:1,2:9,3:6},show:true};
+const f=x=>Math.abs(x)<(S.ac?1e-9:1e-6)?'0':String(parseFloat(x.toPrecision(4)));
+const fz=x=>x>1e8?'∞':f(x);
+const ang=c=>f(Math.atan2(c[1],c[0])*180/Math.PI)+'°';
+const cm=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],cd=(a,b)=>{const d=b[0]*b[0]+b[1]*b[1];return[(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d]},ca=(a,b)=>[a[0]+b[0],a[1]+b[1]],cs=(a,b)=>[a[0]-b[0],a[1]-b[1]],ab=a=>Math.hypot(a[0],a[1]);
+const T=p=>S.typ[p]||'R',VL=p=>S.val[p]>0?S.val[p]:DEF[T(p)];
+const GX=20,GS=40,NR=innerWidth<700,GW=NR?8:18,GH=NR?13:9,gp=(i,j)=>[GX+i*GS,GX+j*GS];
+function srcSym(s){
+ const r=s.ang*Math.PI/180,h=Math.abs(s.ang)%180==0;
+ const body=S.ac?`<circle class="w" style="fill:var(--bg)" r="15"/><path class="w" d="M-8 0q4-9 8 0t8 0"/>`:`<rect class="m" x="-3" y="-2" width="6" height="4"/><path class="w" d="M-4 -14V14"/><path class="w" style="stroke-width:5" d="M4 -8V8"/>`;
+ return `<g transform="translate(${s.x},${s.y}) rotate(${s.ang})">${body}</g><text class="t" x="${s.x-Math.cos(r)*24}" y="${s.y-Math.sin(r)*24+4}" text-anchor="middle">+</text><text class="t" x="${h?s.x:s.x+22}" y="${h?s.y+30:s.y+4}" text-anchor="${h?'middle':'start'}">${f(S.V)} V${S.ac?' '+f(S.fq)+' Hz':''}</text>`;
+}
+function genFree(){
+ const U={},fd=k=>{if(U[k]==null)U[k]=k;return U[k]==k?k:(U[k]=fd(U[k]))},un=(a,b)=>{U[fd(a)]=fd(b)};
+ const key=(i,j)=>i+','+j,deg={},w=[],d=[],cs_=[],cnt={},dg=k=>{deg[k]=(deg[k]||0)+1};
+ let sI=null;
+ S.items.forEach((it,idx)=>{
+  const a=key(it.i1,it.j1),b=key(it.i2,it.j2);
+  w.push([gp(it.i1,it.j1),gp(it.i2,it.j2)]);
+  if(it.t=='W'){const n=Math.abs(it.i2-it.i1)+Math.abs(it.j2-it.j1),di=Math.sign(it.i2-it.i1),dj=Math.sign(it.j2-it.j1);
+   for(let s=0;s<n;s++){const p=key(it.i1+di*s,it.j1+dj*s),q=key(it.i1+di*(s+1),it.j1+dj*(s+1));un(p,q);dg(p);dg(q)}}
+  else{dg(a);dg(b);if(it.t=='S')sI=sI||it;else cs_.push({it,idx,a,b})}
+ });
+ let rs=null,rg=null;S.hint='';
+ if(!sI)S.hint='Pilih alat Sumber, lalu tarik di kanvas (titik awal = kutub +).';
+ else{rs=fd(key(sI.i1,sI.j1));rg=fd(key(sI.i2,sI.j2));if(rs==rg){S.hint='Sumber terhubung singkat oleh kabel.';rs=rg=null}}
+ const nm=k=>{const r=fd(k);return r==rs?'S':r==rg?'G':'n'+r};
+ const els=cs_.map(({it,idx,a,b})=>({p:idx,id:it.t+(cnt[it.t]=(cnt[it.t]||0)+1),t:it.t,val:it.val>0?it.val:DEF[it.t],a:nm(a),b:nm(b),o:it.j1==it.j2?'h':'v',x:(gp(it.i1,it.j1)[0]+gp(it.i2,it.j2)[0])/2,y:(gp(it.i1,it.j1)[1]+gp(it.i2,it.j2)[1])/2}));
+ Object.keys(deg).forEach(k=>{if(deg[k]>=3){const [i,j]=k.split(',').map(Number);d.push(gp(i,j))}});
+ const src=sI?{x:(gp(sI.i1,sI.j1)[0]+gp(sI.i2,sI.j2)[0])/2,y:(gp(sI.i1,sI.j1)[1]+gp(sI.i2,sI.j2)[1])/2,ang:Math.atan2(sI.j2-sI.j1,sI.i2-sI.i1)*180/Math.PI}:null;
+ return {els,w,d,Wr:0,vw:GX*2+(GW-1)*GS+80,vh:GX*2+(GH-1)*GS+50,vy:-30,src};
+}
+function gen(){if(S.mode=='free')return genFree();
+ const {t,n,m,k}=S,els=[],w=[],d=[];let Wr;
+ const E=(p,a,b,o,x,y)=>els.push({p,id:T(p)+p,t:T(p),val:VL(p),a,b,o,x,y});
+ const br=x=>{w.push([[x,TY],[x,BY]]);d.push([x,TY],[x,BY])};
+ if(t=='seri'){Wr=L+(n+1)*D;for(let i=1;i<=n;i++)E(i,i==1?'S':'n'+i,i==n?'G':'n'+(i+1),'h',L+i*D,TY)}
+ else if(t=='paralel'){Wr=L+n*D;for(let i=1;i<=n;i++){const x=L+i*D;E(i,'S','G','v',x,MY);if(i<n)br(x)}}
+ else if(t=='sp'){const xj=L+m*D+70;Wr=xj+(k-1)*D;
+  for(let i=1;i<=m;i++)E(i,i==1?'S':'n'+i,i==m?'A':'n'+(i+1),'h',L+i*D,TY);
+  for(let j=0;j<k;j++){const x=xj+j*D;E(m+1+j,'A','G','v',x,MY);if(j<k-1)br(x)}}
+ else{Wr=L+(n-1)*TW+110;for(let s=1;s<=n;s++){const xs=L+(s-1)*TW,x=xs+110;
+  E(2*s-1,s==1?'S':'t'+(s-1),'t'+s,'h',xs+60,TY);E(2*s,'t'+s,'G','v',x,MY);if(s<n)br(x)}}
+ w.unshift([[L,BY],[L,TY],[Wr,TY],[Wr,BY],[L,BY]]);
+ return {els,w,d,Wr};
+}
+function solve(els,V,w){
+ els.forEach(e=>{e.Z=e.t=='O'?[1e12,0]:e.t=='K'?[1e-4,0]:e.t=='R'?[e.val,0]:e.t=='C'?(w?[0,-1e6/(w*e.val)]:[1e9,0]):(w?[0,w*e.val/1e3]:[1e-4,0])});
+ const nodes=[...new Set(els.flatMap(e=>[e.a,e.b]))].filter(x=>x!='S'&&x!='G'),idx={};
+ nodes.forEach((x,i)=>idx[x]=i);const N=nodes.length,A=Array.from({length:N},()=>Array.from({length:N+1},()=>[0,0]));
+ for(let i=0;i<N;i++)A[i][i]=[1e-14,0];
+ els.forEach(e=>{const g=cd([1,0],e.Z);[[e.a,e.b],[e.b,e.a]].forEach(([p,q])=>{if(p in idx){const i=idx[p];A[i][i]=ca(A[i][i],g);if(q in idx)A[i][idx[q]]=cs(A[i][idx[q]],g);else if(q=='S')A[i][N]=ca(A[i][N],[g[0]*V,g[1]*V])}})});
+ for(let i=0;i<N;i++){let p=i;for(let r=i+1;r<N;r++)if(ab(A[r][i])>ab(A[p][i]))p=r;[A[i],A[p]]=[A[p],A[i]];
+  for(let r=0;r<N;r++)if(r!=i){const q=cd(A[r][i],A[i][i]);for(let c=i;c<=N;c++)A[r][c]=cs(A[r][c],cm(q,A[i][c]))}}
+ const v=q=>q in idx?cd(A[idx[q]][N],A[idx[q]][idx[q]]):q=='S'?[V,0]:[0,0];
+ els.forEach(e=>{e.V=cs(v(e.a),v(e.b));e.I=cd(e.V,e.Z);
+  if(e.t=='O'||(!w&&e.t=='C'))e.I=[0,0];if((!w&&e.t=='L')||e.t=='K')e.V=[0,0];
+  e.P=e.V[0]*e.I[0]+e.V[1]*e.I[1]});
+ const It=els.filter(e=>e.a=='S').reduce((s,e)=>ca(s,e.I),[0,0]);
+ return {It,Z:ab(It)<1e-12?[Infinity,0]:cd([V,0],It),P:V*It[0],Q:-V*It[1]};
+}
+const SYM={K:'<path class="w" d="M-30 0H30"/>',O:'<path class="w" d="M-30 0H-12M12 0H30"/><circle class="w" cx="-12" cy="0" r="3"/><circle class="w" cx="12" cy="0" r="3"/>',R:'<polyline class="w" points="-30,0 -20,0 -15,-8 -5,8 5,-8 15,8 20,0 30,0"/>',
+ C:'<path class="w" d="M-30 0H-4M-4 -12V12M4 -12V12M4 0H30"/>',
+ L:'<path class="w" d="M-30 0H-20a5 5 0 0 1 10 0a5 5 0 0 1 10 0a5 5 0 0 1 10 0a5 5 0 0 1 10 0H30"/>'};
+function comp(e){
+ const h=e.o=='h',ls=[e.t=='O'?e.id+' (terbuka)':e.t=='K'?e.id+' (hubung singkat)':e.id+' = '+f(e.val)+' '+UN[e.t]];
+ if(S.show)ls.push('I = '+f(ab(e.I))+' A'+(S.ac?' ∠'+ang(e.I):''),'V = '+f(ab(e.V))+' V'+(S.ac?' ∠'+ang(e.V):''));
+ const sym=`<g data-id="${e.id}" style="cursor:pointer" transform="translate(${e.x},${e.y})${h?'':' rotate(90)'}"><rect class="m" x="-32" y="-14" width="64" height="28"/>${SYM[e.t]}${S.sel==e.id?'<rect class="w" x="-34" y="-16" width="68" height="32" stroke-dasharray="4 3"/>':''}</g>`;
+ return sym+ls.map((tx,i)=>h?`<text class="t" x="${e.x}" y="${e.y-18-(ls.length-1-i)*14}" text-anchor="middle">${tx}</text>`:`<text class="t" x="${e.x+16}" y="${e.y-12+i*14}">${tx}</text>`).join('');
+}
+function render(){
+ const g=gen(),r=solve(g.els,S.V,S.ac?2*Math.PI*S.fq:0);S.g=g;S.r=r;
+ const W=g.Wr+120,pts=a=>a.map(p=>p.join(',')).join(' ');
+ let s=`<svg style="touch-action:${S.mode=='free'&&S.tool!='sel'?'none':'auto'};min-width:${S.mode=='free'?0:Math.round(W*.85)}px" viewBox="0 ${g.vy||0} ${g.vw||W} ${g.vh||250}" role="img" aria-label="Gambar rangkaian ${NM[S.t]}">`;
+ if(S.mode=='free')for(let i=0;i<GW;i++)for(let j=0;j<GH;j++)s+=`<circle class="gd" cx="${GX+i*GS}" cy="${GX+j*GS}" r="2"/>`;
+ g.w.forEach(a=>s+=`<polyline class="w" points="${pts(a)}"/>`);
+ g.d.forEach(p=>s+=`<circle class="dt" cx="${p[0]}" cy="${p[1]}" r="3.5"/>`);
+ if(S.mode=='free'){if(g.src)s+=srcSym(g.src)}else if(S.ac)s+=`<circle class="w" style="fill:var(--bg)" cx="${L}" cy="${MY}" r="15"/><path class="w" d="M${L-8} ${MY}q4-9 8 0t8 0"/><text class="t" x="${L-22}" y="${MY+18}" text-anchor="end">${f(S.fq)} Hz</text>`;
+ else s+=`<rect class="m" x="${L-3}" y="${MY-4}" width="6" height="8"/><line class="w" x1="${L-14}" y1="${MY-4}" x2="${L+14}" y2="${MY-4}"/><line class="w" style="stroke-width:5" x1="${L-8}" y1="${MY+4}" x2="${L+8}" y2="${MY+4}"/><text class="t" x="${L+18}" y="${MY-6}">+</text>`;
+ if(S.mode!='free')s+=`<text class="t" x="${L-22}" y="${MY+4}" text-anchor="end">${f(S.V)} V</text>`;
+ g.els.forEach(e=>s+=comp(e));
+ $('#cv').innerHTML=s+'<g id="pv"></g></svg>';
+ const c=S.ac?[['Impedansi ekuivalen',fz(ab(r.Z))+' Ω ∠'+ang(r.Z)],['Arus total',f(ab(r.It))+' A ∠'+ang(r.It)],['Daya aktif P',f(r.P)+' W'],['Daya reaktif Q',f(r.Q)+' var'],['Faktor daya',ab(r.It)>1e-12?f(r.P/(S.V*ab(r.It))):'0']]:[['Hambatan ekuivalen',fz(ab(r.Z))+' Ω'],['Arus total',f(ab(r.It))+' A'],['Daya sumber',f(r.P)+' W']];
+ $('#sm').innerHTML=c.map(a=>`<div><small>${a[0]}</small><b>${a[1]}</b></div>`).join('');
+ $('#kd').options[1].textContent=S.ac?'Impedansi ekuivalen':'Hambatan ekuivalen';
+ $('#hn').textContent=S.mode=='free'?(S.hint||'Tarik (drag) di kanvas untuk memasang alat. Titik awal sumber adalah kutub +.'):'';
+ showSel();
+ $('#vd').textContent='';
+}
+function build(){
+ const els=gen().els;
+ $('#rs').innerHTML=els.map(e=>`<div style="margin-top:8px"><label for="i${e.p}">${e.id}${e.t=='O'||e.t=='K'?'':' ('+UN[e.t]+')'}</label><div class="g2">${S.mode=='free'?`<div>${TN[e.t]}</div>`:''}<select ${S.mode=='free'?'hidden ':''}data-p="${e.p}" aria-label="Jenis komponen ${e.p}">${Object.keys(TN).map(k=>`<option value="${k}"${k==e.t?' selected':''}>${TN[k]}</option>`).join('')}</select><input id="i${e.p}" data-p="${e.p}" type="number" min="0.001" step="any" value="${e.val}"${e.t=='O'||e.t=='K'?' disabled':''}></div></div>`).join('');
+ const cur=$('#cp').value;$('#cp').innerHTML=els.map(e=>`<option>${e.id}</option>`).join('');
+ if(els.some(e=>e.id==cur))$('#cp').value=cur;
+ render();
+}
+function setType(t){
+ S.t=t;S.typ={};S.val={};S.n=3;S.m=1;S.k=2;S.V=t=='tangga'?100:12;
+ if(t=='sp'){S.V=10;S.val={1:1,2:9,3:6}}
+ $('#n').value=S.n;$('#m').value=1;$('#k').value=2;$('#V').value=S.V;
+ $('#c1').hidden=t=='sp';$('#c2').hidden=t!='sp';
+ $('#nl').textContent=t=='tangga'?'Jumlah tahap (1–4)':'Jumlah resistor (1–5)';
+ $('#n').max=t=='tangga'?4:5;
+ document.querySelectorAll('#ty button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
+ build();
+}
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,Math.round(num(v))||a));
+function tgt(){
+ const k=$('#kd').value,e=S.g.els.find(x=>x.id==$('#cp').value)||S.g.els[0],r=S.r;
+ return k=='It'?{v:ab(r.It),u:'A',n:'arus total'}:k=='Req'?{v:ab(r.Z),u:'Ω',n:S.ac?'besar impedansi ekuivalen':'hambatan ekuivalen'}:k=='V'?{v:ab(e.V),u:'V',n:'tegangan di '+e.id}:k=='I'?{v:ab(e.I),u:'A',n:'arus di '+e.id}:{v:e.P,u:'W',n:'daya aktif di '+e.id};
+}
+function prompt_(a){
+ const t=tgt(),r=S.r,els=S.g.els,ph=c=>S.ac?' ∠'+ang(c):'';
+ return `Kamu pengajar rangkaian listrik. Jawab dalam bahasa Indonesia, teks biasa tanpa markdown, ringkas (maksimal 200 kata).
+Rangkaian: ${S.mode=='free'?'gambar bebas buatan pengguna':NM[S.t]}. Sumber ${S.ac?`AC ${S.V} V rms, ${S.fq} Hz`:`DC ${S.V} V (kondisi tunak: kapasitor terbuka, induktor hubung singkat)`}, terminal + di node S, ground di node G. Komponen (id, node a–b, nilai): ${els.map(e=>`${e.id} ${e.a}–${e.b} ${e.t=='O'?'terbuka (open circuit)':e.t=='K'?'hubung singkat (short circuit)':e.val+' '+UN[e.t]}`).join('; ')}.
+Hasil benar dari simulator (jangan dihitung ulang): ${S.ac?'impedansi':'hambatan'} ekuivalen ${fz(ab(r.Z))} Ω${ph(r.Z)}, arus total ${f(ab(r.It))} A${ph(r.It)}; ${els.map(e=>`${e.id}: V=${f(ab(e.V))} V${ph(e.V)}, I=${f(ab(e.I))} A${ph(e.I)}, P=${f(e.P)} W`).join('; ')}.
+Pertanyaan: ${t.n}. Jawaban benar: ${fz(t.v)} ${t.u}.
+`+(a==null?'Jelaskan langkah penyelesaiannya secara berurutan dan singkat.':`Jawaban pengguna: ${f(a)} ${t.u}, dan itu salah. Tebak kekeliruan yang paling mungkin (misalnya seri dan paralel tertukar, lupa membalik 1/Z, reaktansi kapasitor dan induktor tertukar, lupa satuan µF atau mH, salah memakai tegangan), jelaskan bagian mana yang keliru dan kenapa, lalu tunjukkan langkah yang benar.`);
+}
+async function ask(a){
+ const box=$('#ex');if(!S.g.els.length){box.textContent='Gambarkan rangkaian terlebih dahulu.';return}const t=tgt();box.textContent='Menyusun penjelasan…';
+ let sm=null;try{sm=await window.claude?.use('sample')}catch(e){}
+ if(!sm){box.textContent=`Fitur ini belum tersedia. Jawaban yang benar: ${fz(t.v)} ${t.u}.`;return}
+ try{const r=await sm(prompt_(a),{onText:({text})=>{box.textContent=text},cache:false});box.textContent=r.text}
+ catch(e){box.textContent=e&&e.code=='not_granted'?'Izin untuk penjelasan AI belum diberikan.':'Penjelasan belum bisa dimuat. Coba lagi sebentar lagi.'}
+}
+function check(){
+ const o=$('#vd');if(!S.g.els.length){o.textContent='Gambarkan rangkaian terlebih dahulu.';return}const t=tgt(),a=num($('#ans').value);
+ if(isNaN(a)){o.textContent='Isi jawaban terlebih dahulu.';return}
+ const ok=isFinite(t.v)?Math.abs(a-t.v)<=Math.max(Math.abs(t.v)*.01,1e-9):a>1e8;
+ o.textContent=ok?`Benar. ${t.n} = ${fz(t.v)} ${t.u}.`:`Belum tepat. Jawaban Anda ${f(a)} ${t.u}, hasil simulator ${fz(t.v)} ${t.u}.`;
+ if(ok)$('#ex').textContent='';else ask(a);
+}
+$('#ty').innerHTML=Object.keys(NM).map(k=>`<button data-t="${k}">${NM[k]}</button>`).join('');
+$('#ty').onclick=e=>{if(e.target.dataset.t)setType(e.target.dataset.t)};
+$('#n').onchange=()=>{S.n=clamp($('#n').value,1,S.t=='tangga'?4:5);$('#n').value=S.n;build()};
+$('#m').onchange=()=>{S.m=clamp($('#m').value,1,3);$('#m').value=S.m;build()};
+$('#k').onchange=()=>{S.k=clamp($('#k').value,1,4);$('#k').value=S.k;build()};
+$('#V').oninput=()=>{const v=num($('#V').value);if(v>0){S.V=v;render()}};
+$('#sk').onchange=()=>{S.ac=$('#sk').value=='AC';$('#fw').hidden=!S.ac;$('#vl').textContent=S.ac?'Tegangan sumber (V rms)':'Tegangan sumber (V)';render()};
+$('#fq').oninput=()=>{const v=num($('#fq').value);if(v>0){S.fq=v;render()}};
+$('#rs').oninput=e=>{if(e.target.tagName=='INPUT'){const v=num(e.target.value);if(v>0){if(S.mode=='free')S.items[e.target.dataset.p].val=v;else S.val[e.target.dataset.p]=v;render()}}};
+$('#rs').onchange=e=>{if(e.target.tagName=='SELECT'){const p=e.target.dataset.p;S.typ[p]=e.target.value;delete S.val[p];build()}};
+$('#sh').onchange=()=>{S.show=$('#sh').checked;render()};
+$('#kd').onchange=()=>{const k=$('#kd').value;$('#cw').hidden=k=='It'||k=='Req';$('#vd').textContent=''};
+$('#ck').onclick=check;$('#st').onclick=()=>ask();
+function showSel(){
+ const e=S.g&&S.g.els.find(x=>x.id==S.sel);
+ $('#sb').hidden=!e;
+ if(!e){$('#s2').textContent='Tanya jawab. Klik komponen di gambar untuk melihat cara menghitung nilainya, atau tanyakan apa saja.';$('#si').textContent='';return}
+ $('#s2').textContent='Komponen terpilih: '+e.id;
+ $('#si').textContent=`V = ${f(ab(e.V))} V${S.ac?' ∠'+ang(e.V):''}, I = ${f(ab(e.I))} A${S.ac?' ∠'+ang(e.I):''}, P = ${f(e.P)} W`;
+}
+function seg(a,b){let[i1,j1]=a,[i2,j2]=b;
+ if(Math.abs(i2-i1)>=Math.abs(j2-j1))j2=j1;else i2=i1;
+ const mn=S.tool=='W'?1:2;
+ if(Math.abs(i2-i1)+Math.abs(j2-j1)<mn){if(j1==j2)i2=i1+(i1+mn<GW?mn:-mn);else j2=j1+(j1+mn<GH?mn:-mn)}
+ return[i1,j1,i2,j2]}
+function place(a,b){
+ if(S.tool=='X'){const[i1,j1]=a;let k=-1;S.items.forEach((it,x)=>{if(Math.min(it.i1,it.i2)<=i1&&i1<=Math.max(it.i1,it.i2)&&Math.min(it.j1,it.j2)<=j1&&j1<=Math.max(it.j1,it.j2))k=x});if(k>=0)S.items.splice(k,1);build();return}
+ const[i1,j1,i2,j2]=seg(a,b);
+ if(S.tool=='S')S.items=S.items.filter(x=>x.t!='S');
+ if(S.items.length<90)S.items.push({t:S.tool,i1,j1,i2,j2,val:DEF[S.tool]});
+ build();
+}
+const lim=(v,m)=>Math.min(m,Math.max(0,v));
+const xy=ev=>{const sv=$('#cv svg'),r=sv.getBoundingClientRect(),vb=sv.viewBox.baseVal;return[(ev.clientX-r.left)*vb.width/r.width,(ev.clientY-r.top)*vb.height/r.height+vb.y]};
+const snap=ev=>{const[x,y]=xy(ev);return[lim(Math.round((x-GX)/GS),GW-1),lim(Math.round((y-GX)/GS),GH-1)]};
+function endpt(a,ev){const[x,y]=xy(ev),dx=x-(GX+a[0]*GS),dy=y-(GX+a[1]*GS);
+ return Math.abs(dx)>=Math.abs(dy)?[lim(a[0]+Math.round(dx/GS),GW-1),a[1]]:[a[0],lim(a[1]+Math.round(dy/GS),GH-1)]}
+function preview(a,b){const pv=$('#cv svg #pv');if(!pv)return;
+ const[i1,j1,i2,j2]=S.tool=='X'?[a[0],a[1],a[0],a[1]]:seg(a,b),p=gp(i1,j1),q=gp(i2,j2);
+ pv.innerHTML=`<line class="w" style="stroke-dasharray:6 4;stroke-width:3" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/><circle class="dt" cx="${p[0]}" cy="${p[1]}" r="6"/><circle class="dt" cx="${q[0]}" cy="${q[1]}" r="6"/>`}
+let ds=null;
+$('#cv').onpointerdown=e=>{if(S.mode=='free'&&S.tool!='sel'&&$('#cv svg')){ds=snap(e);preview(ds,ds);try{$('#cv').setPointerCapture(e.pointerId)}catch(x){}}};
+$('#cv').onpointermove=e=>{if(ds)preview(ds,endpt(ds,e))};
+$('#cv').onpointercancel=()=>{ds=null;const pv=$('#cv svg #pv');if(pv)pv.innerHTML=''};
+$('#cv').onpointerup=e=>{
+ if(S.mode!='free'||S.tool=='sel'){const h=e.target.closest('[data-id]');S.sel=h?h.dataset.id:null;render();return}
+ if(ds){const a=ds;ds=null;place(a,endpt(a,e))}
+};
+S.chat=[];S.busy=false;
+function drawChat(){const c=$('#cl');c.textContent='';S.chat.forEach(m=>{const d=document.createElement('div');d.className='cb '+m.r;d.textContent=m.t;c.appendChild(d)})}
+async function send(txt){
+ txt=(txt||'').trim();if(!txt||S.busy)return;S.busy=true;
+ S.chat.push({r:'u',t:txt});const m={r:'a',t:'Menyusun jawaban…'};S.chat.push(m);drawChat();$('#cq').value='';
+ let sm=null;try{sm=await window.claude?.use('sample')}catch(x){}
+ if(!sm){m.t='Fitur ini belum tersedia.';S.busy=false;drawChat();return}
+ const els=S.g.els,e=els.find(x=>x.id==S.sel);
+ const ctx=els.length?prompt_().split('\nPertanyaan:')[0]:'Belum ada rangkaian yang digambar.';
+ const hist=S.chat.slice(0,-2).slice(-8).map(x=>(x.r=='u'?'Pengguna: ':'Asisten: ')+x.t).join('\n');
+ const q=ctx+(e?`\nKomponen yang sedang dipilih: ${e.id} (V=${f(ab(e.V))} V${S.ac?' ∠'+ang(e.V):''}, I=${f(ab(e.I))} A${S.ac?' ∠'+ang(e.I):''}, P=${f(e.P)} W).`:'')+(hist?`\nRiwayat percakapan:\n${hist}`:'')+`\nPesan terbaru pengguna: ${txt}\nJawab pesan terbaru itu secara langsung dan ringkas, dalam konteks rangkaian di atas.`;
+ try{const r=await sm(q,{onText:({text})=>{m.t=text;drawChat()},cache:false});m.t=r.text}catch(x){m.t=x&&x.code=='not_granted'?'Izin untuk AI belum diberikan.':'Jawaban belum bisa dimuat. Coba lagi sebentar lagi.'}
+ S.busy=false;drawChat();
+}
+$('#cs').onclick=()=>send($('#cq').value);
+$('#cq').onkeydown=e=>{if(e.key=='Enter')send($('#cq').value)};
+$('#sb').onclick=()=>{const e=S.g.els.find(x=>x.id==S.sel);if(e)send(`Bagaimana cara menghitung nilai pada komponen ${e.id}? Jelaskan berurutan dari rangkaian ekuivalen dan hukum yang dipakai, pakai angka dari rangkaian ini.`)};
+function applyImport(j){
+ const ok=new Set(['S','R','C','L','O','K','W']),cl=(v,m)=>Math.min(m,Math.max(0,Math.round(+v)||0)),items=[];let hasS=false;
+ (j.items||[]).slice(0,90).forEach(x=>{
+  if(!ok.has(x.t))return;
+  const i1=cl(x.i1,GW-1),j1=cl(x.j1,GH-1),i2=cl(x.i2,GW-1),j2=cl(x.j2,GH-1);
+  if(i1!=i2&&j1!=j2)return;
+  if(Math.abs(i2-i1)+Math.abs(j2-j1)<(x.t=='W'?1:2))return;
+  if(x.t=='S'){if(hasS)return;hasS=true}
+  items.push({t:x.t,i1,j1,i2,j2,val:+x.val>0?+x.val:DEF[x.t]});
+ });
+ const s=j.source||{};if(+s.V>0)S.V=+s.V;S.ac=s.type=='AC';if(S.ac&&+s.fq>0)S.fq=+s.fq;
+ $('#V').value=S.V;$('#sk').value=S.ac?'AC':'DC';$('#fq').value=S.fq;$('#fw').hidden=!S.ac;$('#vl').textContent=S.ac?'Tegangan sumber (V rms)':'Tegangan sumber (V)';
+ S.items=items;S.sel=null;$('#md [data-m=free]').click();
+ return items.length;
+}
+$('#up').onclick=()=>$('#im').click();
+$('#im').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;const us=$('#us');
+ let sm=null;try{sm=await window.claude?.use('sample')}catch(x){}
+ if(!sm||!(await sm.limits()).images){us.textContent='Fitur ini belum tersedia.';return}
+ us.textContent='Membaca gambar rangkaian…';
+ const q=`Kamu membaca gambar rangkaian listrik dan mengubahnya menjadi tata letak pada grid. Keluarkan HANYA satu objek JSON, tanpa teks lain dan tanpa markdown.
+Grid: kolom i dari 0 sampai ${GW-1}, baris j dari 0 sampai ${GH-1} (j bertambah ke bawah). Semua elemen lurus, horizontal atau vertikal.
+Format: {"source":{"type":"DC" atau "AC","V":angka,"fq":angka},"items":[{"t":kode,"i1":int,"j1":int,"i2":int,"j2":int,"val":angka}]}
+Kode t: S sumber tegangan (titik awal i1,j1 adalah kutub +), R resistor (val dalam ohm), C kapasitor (val dalam µF), L induktor (val dalam mH), O komponen terbuka, K hubung singkat, W kabel (tanpa val).
+Aturan: setiap komponen (S,R,C,L,O,K) panjangnya minimal 2 kotak. Ujung yang bertemu di titik grid yang sama dianggap tersambung, dan kabel menyambung semua titik di sepanjangnya. Susun rangkaian sebagai persegi panjang dengan ruang yang lega (jarak antarcabang minimal 3 kotak), cabang paralel disambung kabel. Hanya satu sumber. Pakai nilai yang tertulis di gambar; jika tidak tertulis pakai 10 untuk R, 100 untuk C, 50 untuk L. Jika gambar bukan rangkaian listrik, keluarkan {"items":[]}.`;
+ try{
+  const r=await sm(q,{images:[file],modelTier:'complex',cache:false});
+  const j=JSON.parse(r.text.slice(r.text.indexOf('{'),r.text.lastIndexOf('}')+1)),n=applyImport(j);
+  us.textContent=n?'Selesai. Periksa hasil gambarnya, lalu perbaiki dengan alat gambar jika perlu.':'Tidak ada rangkaian yang terbaca dari gambar itu.';
+ }catch(x){us.textContent=x&&x.code=='not_granted'?'Izin untuk AI belum diberikan.':'Gambar belum bisa dibaca. Coba gambar yang lebih jelas atau lebih sederhana.'}
+};
+
+$('#tb').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){S.items=[];S.sel=null;build();return}S.tool=b.dataset.tool;document.querySelectorAll('#tb [data-tool]').forEach(x=>x.classList.toggle('on',x==b));const sv=$('#cv svg');if(sv)sv.style.touchAction=S.tool=='sel'?'auto':'none'};
+$('#md').onclick=e=>{const m=e.target.dataset.m;if(!m)return;S.mode=m;S.sel=null;
+ document.querySelectorAll('#md button').forEach(b=>b.classList.toggle('on',b.dataset.m==m));
+ $('#tb').hidden=m!='free';$('#ty').hidden=m=='free';
+ if(m=='free'){$('#c1').hidden=$('#c2').hidden=true;build()}else setType(S.t)};
+setType('sp');
+</script>
+</body></html>
